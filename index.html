@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한국사 챌린지 - 명예의 전당</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Noto+Sans+KR:wght@400;700&display=swap');
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', 'Noto Sans KR', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #050212 0%, #0c0822 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .dashboard-container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 32px;
+            padding: 40px;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+            position: relative;
+        }
+
+        .header-section { text-align: center; margin-bottom: 40px; }
+
+        .main-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #ff007f, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(0, 242, 254, 0.2);
+            margin-bottom: 10px;
+        }
+
+        .subtitle { font-size: 1rem; color: rgba(255, 255, 255, 0.6); letter-spacing: 1px; }
+
+        .toolbar { display: flex; gap: 15px; margin-bottom: 25px; }
+
+        .search-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 14px 20px;
+            font-size: 1rem;
+            border-radius: 14px;
+            color: #fff;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus { border-color: #00f2fe; box-shadow: 0 0 15px rgba(0, 242, 254, 0.2); }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 0 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover { background: rgba(255, 65, 108, 0.2); border-color: #ff416c; color: #ff416c; }
+
+        .rank-table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        .rank-table th { padding: 12px 20px; color: rgba(255, 255, 255, 0.4); font-size: 0.9rem; font-weight: 600; text-align: left; }
+        .rank-table th:last-child { text-align: right; }
+
+        .rank-row { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); transition: all 0.2s ease; }
+        .rank-row:hover { transform: scale(1.01); background: rgba(255, 255, 255, 0.06); }
+        .rank-row td { padding: 18px 20px; font-size: 1.05rem; }
+        .rank-row td:first-child { border-top-left-radius: 14px; border-bottom-left-radius: 14px; font-weight: 700; }
+        .rank-row td:last-child { border-top-right-radius: 14px; border-bottom-right-radius: 14px; text-align: right; font-weight: 700; color: #00f2fe; }
+
+        .row-1 { background: linear-gradient(90deg, rgba(255, 215, 0, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%); border-left: 4px solid #ffd700; }
+        .row-2 { background: linear-gradient(90deg, rgba(192, 192, 192, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%); border-left: 4px solid #c0c0c0; }
+        .row-3 { background: linear-gradient(90deg, rgba(205, 127, 50, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%); border-left: 4px solid #cd7f32; }
+
+        .row-1 td:first-child { color: #ffd700; }
+        .row-2 td:first-child { color: #c0c0c0; }
+        .row-3 td:first-child { color: #cd7f32; }
+
+        .empty-message { text-align: center; padding: 40px; color: rgba(255, 255, 255, 0.3); font-size: 1.1rem; }
+
+        .bg-glow { position: absolute; border-radius: 50%; filter: blur(80px); z-index: 1; }
+        .glow1 { width: 400px; height: 400px; background: rgba(0, 242, 254, 0.05); top: -10%; right: -10%; }
+        .glow2 { width: 500px; height: 500px; background: rgba(255, 0, 127, 0.04); bottom: -15%; left: -10%; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow glow1"></div>
+    <div class="bg-glow glow2"></div>
+
+    <div class="dashboard-container">
+        <div class="header-section">
+            <h1 class="main-title">🏆 HALL OF FAME</h1>
+            <p class="subtitle">한국사 능력 챌린지 실시간 통합 순위표</p>
+        </div>
+
+        <div class="toolbar">
+            <input type="text" id="search" class="search-input" placeholder="플레이어 이름 검색..." oninput="renderLeaderboard()">
+            <button class="control-btn" onclick="resetLeaderboard()">랭킹 리셋 🔄</button>
+        </div>
+
+        <table class="rank-table">
+            <thead>
+                <tr>
+                    <th style="width: 20%;">순위</th>
+                    <th style="width: 50%;">플레이어</th>
+                    <th style="width: 30%; text-align: right;">최종 스코어</th>
+                </tr>
+            </thead>
+            <tbody id="rank-tbody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        let leaderboardData = [];
+
+        function loadData() {
+            const savedLeaderboard = localStorage.getItem('historyQuizRank');
+            if (savedLeaderboard) {
+                leaderboardData = JSON.parse(savedLeaderboard);
+            } else {
+                leaderboardData = [
+                    { name: "선덕여왕", score: 2500 },
+                    { name: "강감찬", score: 1800 },
+                    { name: "정약용", score: 1200 },
+                    { name: "김유신", score: 800 }
+                ];
+                localStorage.setItem('historyQuizRank', JSON.stringify(leaderboardData));
+            }
+            renderLeaderboard();
+        }
+
+        function renderLeaderboard() {
+            const tbody = document.getElementById('rank-tbody');
+            const searchTerm = document.getElementById('search').value.trim().toLowerCase();
+            tbody.innerHTML = '';
+
+            leaderboardData.sort((a, b) => b.score - a.score);
+
+            const filteredData = leaderboardData.filter(player => 
+                player.name.toLowerCase().includes(searchTerm)
+            );
+
+            if (filteredData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="empty-message">검색 결과가 없습니다. 🥲</td></tr>`;
+                return;
+            }
+
+            filteredData.forEach((player) => {
+                const realRank = leaderboardData.indexOf(player) + 1;
+                const row = document.createElement('tr');
+                row.classList.add('rank-row');
+                
+                if (realRank <= 3) row.classList.add(`row-${realRank}`);
+
+                let rankDisplay = `${realRank}위`;
+                if (realRank === 1) rankDisplay = "🥇 1위";
+                else if (realRank === 2) rankDisplay = "🥈 2위";
+                else if (realRank === 3) rankDisplay = "🥉 3위";
+
+                row.innerHTML = `
+                    <td>${rankDisplay}</td>
+                    <td>${player.name}</td>
+                    <td>${player.score.toLocaleString()} 점</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function resetLeaderboard() {
+            if (confirm("정말로 모든 랭킹 데이터를 초기화하시겠습니까?")) {
+                localStorage.removeItem('historyQuizRank');
+                loadData();
+            }
+        }
+
+        loadData();
+        // 1초 간격으로 로컬 저장소 동기화 검사 시행
+        setInterval(loadData, 1000);
+    </script>
+</body>
+</html>
