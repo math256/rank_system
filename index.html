@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>한국사 챌린지 - 실시간 대시보드</title>
+    <title>🏆한국사 챌린지 - 명예의 전당🏆</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Noto+Sans+KR:wght@400;700&display=swap');
         
@@ -135,6 +135,11 @@
             color: rgba(255, 255, 255, 0.3);
             font-size: 1.1rem;
         }
+        .direct_connection {
+            text-align: end;
+            color: blanchedalmond;
+            font-size: 15pt;
+        }
 
         /* 배경 장식 원형 데코 */
         .circle {
@@ -155,8 +160,8 @@
 
     <div class="dashboard">
         <div class="header">
-            <h1>🏆 명예의 전당 대시보드</h1>
-            <p>LIVE LEADERBOARD SYSTEM</p>
+            <h1>🏆 명예의 전당 🏆</h1>
+            <p>LEADERBOARD SYSTEM</p>
         </div>
 
         <div class="search-container">
@@ -257,7 +262,7 @@
         loadData();
 
         // 2초마다 구글 시트에서 새로운 점수가 들어왔는지 체크하여 무한 동기화(폴링)
-        setInterval(loadData, 2000);
+        setInterval(loadData, 750);
     </script>
 </body>
 </html>
