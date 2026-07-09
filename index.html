@@ -137,71 +137,72 @@
     </div>
 
     <script>
-        let leaderboardData = [];
+    // ⚠️ 여기에 방금 복사한 구글 웹 앱 URL을 붙여넣으세요!
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyRpKFGEIGhD-g0rc5wyxFe_ufdvfLW9zDPYG-PAAFX31Wdl5PKR8PFMNw5TaCslioY/exec';
 
-        function loadData() {
-            const savedLeaderboard = localStorage.getItem('historyQuizRank');
-            if (savedLeaderboard) {
-                leaderboardData = JSON.parse(savedLeaderboard);
-            } else {
-                leaderboardData = [
-                    { name: "선덕여왕", score: 2500 },
-                    { name: "강감찬", score: 1800 },
-                    { name: "정약용", score: 1200 },
-                    { name: "김유신", score: 800 }
-                ];
-                localStorage.setItem('historyQuizRank', JSON.stringify(leaderboardData));
-            }
-            renderLeaderboard();
-        }
+    const quizList = [ /* 기존 퀴즈 데이터 동일 */ ];
+    let currentIdx = 0, score = 0, combo = 0, isAnswered = false, playerName = "플레이어";
 
-        function renderLeaderboard() {
-            const tbody = document.getElementById('rank-tbody');
-            const searchTerm = document.getElementById('search').value.trim().toLowerCase();
-            tbody.innerHTML = '';
+    // 구글 시트에서 전체 랭킹 가져오기
+    function loadLeaderboard() {
+        fetch(SCRIPT_URL)
+        .then(res => res.json())
+        .then(data => {
+            renderLeaderboard(data);
+        }).catch(err => console.error("랭킹 로드 실패:", err));
+    }
 
-            leaderboardData.sort((a, b) => b.score - a.score);
+    function renderLeaderboard(data) {
+        const rankListEl = document.getElementById('leaderboard-list');
+        rankListEl.innerHTML = '';
+        data.sort((a, b) => b.score - a.score);
 
-            const filteredData = leaderboardData.filter(player => 
-                player.name.toLowerCase().includes(searchTerm)
-            );
+        data.slice(0, 5).forEach((player, idx) => {
+            const item = document.createElement('div');
+            item.classList.add('leaderboard-item', `rank-${idx + 1}`);
+            if(player.name === playerName) item.classList.add('current-player');
 
-            if (filteredData.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="3" class="empty-message">검색 결과가 없습니다. 🥲</td></tr>`;
-                return;
-            }
+            item.innerHTML = `
+                <div class="rank-badge">${idx + 1}</div>
+                <div class="player-name">${player.name}</div>
+                <div class="player-score">${player.score}점</div>
+            `;
+            rankListEl.appendChild(item);
+        });
+    }
 
-            filteredData.forEach((player) => {
-                const realRank = leaderboardData.indexOf(player) + 1;
-                const row = document.createElement('tr');
-                row.classList.add('rank-row');
-                
-                if (realRank <= 3) row.classList.add(`row-${realRank}`);
+    // 구글 시트로 내 점수 전송하기
+    function updateLiveScore() {
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            body: JSON.stringify({ name: playerName, score: score })
+        })
+        .then(() => loadLeaderboard()) // 전송 후 랭킹 새로고침
+        .catch(err => console.error("점수 전송 실패:", err));
+    }
 
-                let rankDisplay = `${realRank}위`;
-                if (realRank === 1) rankDisplay = "🥇 1위";
-                else if (realRank === 2) rankDisplay = "🥈 2위";
-                else if (realRank === 3) rankDisplay = "🥉 3위";
+    // 게임 시작 및 이름 등록 함수 수정
+    function startGameWithPlayer() {
+        const nameInput = document.getElementById('name-input');
+        const val = nameInput.value.trim();
+        if(!val) return;
+        playerName = val;
+        initGame();
+    }
 
-                row.innerHTML = `
-                    <td>${rankDisplay}</td>
-                    <td>${player.name}</td>
-                    <td>${player.score.toLocaleString()} 점</td>
-                `;
-                tbody.appendChild(row);
-            });
-        }
+    function initGame() {
+        currentIdx = 0; score = 0; combo = 0;
+        updateScoreBoard();
+        updateLiveScore();
+        loadQuiz();
+    }
 
-        function resetLeaderboard() {
-            if (confirm("정말로 모든 랭킹 데이터를 초기화하시겠습니까?")) {
-                localStorage.removeItem('historyQuizRank');
-                loadData();
-            }
-        }
+    // [나머지 퀴즈 로직 및 숏/초이스 체크 함수는 기존과 동일하게 유지]
+    // 💡 단, 기존의 localStorage 코드는 전부 지우거나 주석 처리하고 위의 updateLiveScore()를 호출하게 둡니다.
 
-        loadData();
-        // 1초 간격으로 로컬 저장소 동기화 검사 시행
-        setInterval(loadData, 1000);
-    </script>
+    // 주기적으로 랭킹 갱신 (선택 사항)
+    setInterval(loadLeaderboard, 5000); // 5초마다 구글시트에서 랭킹 갱신
+    askPlayerName();
+</script>
 </body>
 </html>
